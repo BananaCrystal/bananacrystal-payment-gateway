@@ -5,7 +5,7 @@ Tags: payments, bananacrystal, woocommerce, payment gateway
 Requires at least: 6.2
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -158,6 +158,9 @@ If you need help regarding a transaction, visit the [BananaCrystal Support Cente
 
 == Changelog ==
 
+= 1.3.3 =
+* Security: a confirmed payment notification now has to name this store. A notification for a payment to another BananaCrystal store is rejected.
+
 = 1.3.2 =
 * Security: Legacy mode payment notifications (IPN) are now confirmed with BananaCrystal before an order is marked paid. Notifications that BananaCrystal does not confirm are rejected.
 * Security: a confirmed payment must be in the order currency and cover the order total. A payment that does not match puts the order on hold for review.
@@ -178,6 +181,9 @@ If you need help regarding a transaction, visit the [BananaCrystal Support Cente
 * Bug fixes and checkout improvements.
 
 == Upgrade Notice ==
+
+= 1.3.3 =
+Security fix: payment notifications must name your store before an order is marked paid. All stores should update.
 
 = 1.3.2 =
 Security fix: payment notifications are now verified with BananaCrystal before an order is marked paid. All stores should update.

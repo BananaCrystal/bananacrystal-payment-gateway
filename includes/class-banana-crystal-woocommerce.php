@@ -78,6 +78,14 @@ class Woocommerce_Banana_Crystal extends WC_Payment_Gateway {
 			$this->ipn_reply( 403, 'not verified' );
 		}
 
+		// A verified notification is a real BananaCrystal payment, but maybe to another
+		// store. It counts only when it names this store. BananaCrystal sends the store
+		// username and its verify check requires it, so it can't be dropped or changed.
+		if ( ! $this->is_for_this_store( $data ) ) {
+			$logger->warning( 'Rejected IPN for another store, order ' . sanitize_text_field( (string) ( isset( $data->order_id ) ? $data->order_id : '' ) ), array( 'source' => 'banana-crystal' ) );
+			$this->ipn_reply( 403, 'wrong store' );
+		}
+
 		if ( $is_subscription ) {
 			$this->handle_verified_subscription_ipn( $data, $status, $logger );
 		} else {
@@ -106,6 +114,22 @@ class Woocommerce_Banana_Crystal extends WC_Payment_Gateway {
 		}
 
 		return 'VERIFIED' === $body;
+	}
+
+	/**
+	 * Whether a verified notification is for the store set up in this gateway.
+	 * Older BananaCrystal versions sent no store username; BananaCrystal's verify
+	 * check now requires it, so a notification without one is left to that check.
+	 */
+	private function is_for_this_store( $data ) {
+		if ( ! isset( $data->store_username ) ) {
+			return true;
+		}
+
+		$ours = strtolower( trim( (string) $this->get_option( 'store_username' ) ) );
+		$sent = strtolower( trim( (string) $data->store_username ) );
+
+		return '' !== $ours && hash_equals( $ours, $sent );
 	}
 
 	/**
